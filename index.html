@@ -20,7 +20,7 @@ const keys={left:false,right:false,attack:false,jump:false};const clearKeys=()=>
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w','x','j'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=true;if(e.key==='x'||e.key==='j')keys.attack=true});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w','x','j'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=false;if(e.key==='x'||e.key==='j')keys.attack=false});
 addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());
-const LEVEL_LENGTH=3000,TILE=32;let levelStart=0,cam=0,started=false,paused=true,dead=false,levelDone=false,spawnedTo=0;
+const LEVEL_LENGTH=3000,TILE=32;let levelStart=0,cam=0,started=false,paused=true,dead=false,levelDone=false,spawnedTo=0,castleMode=false;
 let player={x:100,y:0,vx:0,vy:0,w:28,h:42,hp:3,face:1,on:false,hit:0,inv:0};
 let enemies=[],coinsOnGround=[],particles=[],obstacles=[],holes=[],platforms=[];const groundBase=()=>H-112;
 function terrain(x){return groundBase()+Math.sin(x*.006)*10+Math.sin(x*.017)*5+Math.sin(x*.031)*2}
