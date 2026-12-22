@@ -16,7 +16,19 @@
 (()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W=innerWidth,H=innerHeight,D=devicePixelRatio||1;
 function resize(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
 const saved=JSON.parse(localStorage.getItem('mq-save')||'{}');let level=saved.level||1,coins=saved.coins||0,weapon=saved.weapon||'Holzschwert',xp=saved.xp||0,zone=saved.zone||1;
-const keys={left:false,right:false,attack:false,jump:false};document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.key;for(const ev of ['pointerdown','pointerup','pointercancel','pointerleave'])b.addEventListener(ev,e=>{e.preventDefault();keys[k]=ev==='pointerdown'})});
+const keys={left:false,right:false,attack:false,jump:false};
+document.querySelectorAll('.ctrl').forEach(b=>{
+  const k=b.dataset.key;
+  const down=e=>{e.preventDefault();keys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const up=e=>{e.preventDefault();keys[k]=false};
+  b.addEventListener('pointerdown',down);
+  b.addEventListener('pointerup',up);
+  b.addEventListener('pointercancel',up);
+  b.addEventListener('lostpointercapture',()=>{keys[k]=false});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=false});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=true;if(e.key==='x'||e.key==='j')keys.attack=true});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=false;if(e.key==='x'||e.key==='j')keys.attack=false});
 const ground=()=>H-112;let player={x:100,y:0,vx:0,vy:0,w:28,h:42,hp:3,face:1,on:false,hit:0,inv:0};player.y=ground()-player.h;
