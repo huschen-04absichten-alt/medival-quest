@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17202b"><title>Medieval Quest – Endless Adventure</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;background:#6c9bba}#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:2px 2px #17202b;font-weight:800;font-size:14px}.panel{background:#14202ddd;padding:7px 10px;border:2px solid #d5b56d;border-radius:8px}#msg{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#14202ddd;padding:8px 12px;border-radius:8px;text-align:center;max-width:90%;font-size:13px}#controls{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;align-items:end}.cluster{display:flex;gap:10px}.ctrl{width:62px;height:62px;border:2px solid #e8d39b;border-radius:14px;background:#182536cc;color:white;font-size:24px;font-weight:900;touch-action:none;box-shadow:0 4px #0a1018}.ctrl:active{transform:translateY(3px);box-shadow:0 1px #0a1018}.small{font-size:12px;width:66px;height:54px}#overlay{position:fixed;inset:0;background:#08111ddd;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#overlay.hidden{display:none}.card{max-width:420px;background:#1a2938;border:3px solid #d5b56d;border-radius:14px;padding:24px}.card button{background:#c58d3b;border:0;border-radius:8px;padding:12px 20px;font-weight:900;font-size:16px;color:#17120a}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="panel" id="stats">❤️ 3　🪙 0</div><div class="panel" id="progress">Level 1 · Wiese</div></div>
+<div id="msg">Besiege Gegner, sammle Münzen und finde Schatztruhen!</div>
+<div id="controls"><div class="cluster"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div><div class="cluster"><button class="ctrl small" data-key="attack">⚔</button><button class="ctrl" data-key="jump">⬆</button></div></div>
+<div id="overlay"><div class="card"><h1>⚔ Medieval Quest</h1><p>Endless Adventure</p><p>Springe, kämpfe und sammle Münzen. Truhen kosten 50 Münzen. Dein Level und deine Waffen bleiben nach dem Tod erhalten.</p><button id="start">Abenteuer starten</button></div></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W=innerWidth,H=innerHeight,D=devicePixelRatio||1;
+function resize(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
+const saved=JSON.parse(localStorage.getItem('mq-save')||'{}');let level=saved.level||1,coins=saved.coins||0,weapon=saved.weapon||'Holzschwert',xp=saved.xp||0,zone=saved.zone||1;
+const keys={left:false,right:false,attack:false,jump:false};document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.key;for(const ev of ['pointerdown','pointerup','pointercancel','pointerleave'])b.addEventListener(ev,e=>{e.preventDefault();keys[k]=ev==='pointerdown'})});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=true;if(e.key==='x'||e.key==='j')keys.attack=true});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=false;if(e.key==='x'||e.key==='j')keys.attack=false});
+const ground=()=>H-112;let player={x:100,y:0,vx:0,vy:0,w:28,h:42,hp:3,face:1,on:false,hit:0,inv:0};player.y=ground()-player.h;
+let cam=0,world=0,platforms=[],enemies=[],drops=[],chests=[],spawnAt=500,dead=false,started=false;
+function save(){localStorage.setItem('mq-save',JSON.stringify({level,coins,weapon,xp,zone}))}
+function terrain(x){return ground()+Math.sin(x*.009)*12+Math.sin(x*.021)*5}
+function addEnemy(x){enemies.push({x,y:terrain(x)-32,w:26,h:32,hp:weapon==='Eisenschwert'?3:2,dir:-1,cd:0})}
+function addChest(x){chests.push({x,y:terrain(x)-28,open:false})}
+for(let x=360;x<1800;x+=440){addEnemy(x);if(x%880<10)addChest(x+170)}
+function say(t){document.getElementById('msg').textContent=t}
+function update(){if(!started||dead)return;
+const speed=3.1;player.vx=(keys.right?speed:0)-(keys.left?speed:0);if(player.vx)player.face=Math.sign(player.vx);player.x+=player.vx;player.vy+=.55;player.y+=player.vy;
+let g=terrain(player.x);if(player.y+player.h>=g){player.y=g-player.h;player.vy=0;player.on=true}else player.on=false;
+if(keys.jump&&player.on){player.vy=-11;player.on=false}
+if(keys.attack&&player.hit<=0){player.hit=18;let hit=false;for(const e of enemies){if(Math.abs(e.x-player.x)<58&&Math.abs(e.y-player.y)<55){e.hp--;e.x+=player.face*18;hit=true;if(e.hp<=0){coins+=5;xp+=12;drops.push({x:e.x,y:e.y-10});if(xp>=level*35){xp=0;level++;say('Levelaufstieg! Du bist jetzt Level '+level+'!')}save()}}}if(hit)say('Treffer! +5 Münzen bei besiegtem Gegner.')}
+if(player.hit>0)player.hit--;if(player.inv>0)player.inv--;
+for(const e of enemies){e.x+=Math.sign(player.x-e.x)*.65;e.y=terrain(e.x)-e.h;if(Math.abs(e.x-player.x)<34&&Math.abs(e.y-player.y)<38&&player.inv<=0){player.hp--;player.inv=75;say('Autsch! Du wurdest getroffen.');if(player.hp<=0)die()}}
+enemies=enemies.filter(e=>e.hp>0&&e.x>cam-150);
+for(const d of drops){d.y+=Math.sin(Date.now()/130)*.3;if(Math.abs(d.x-player.x)<30){coins+=5;d.x=-999;save()}}drops=drops.filter(d=>d.x>-900);
+for(const ch of chests){if(!ch.open&&Math.abs(ch.x-player.x)<44&&Math.abs(ch.y-player.y)<60&&keys.attack){if(coins>=50){coins-=50;ch.open=true;weapon='Eisenschwert';say('Truhe geöffnet! Eisenschwert erhalten.');save()}else say('Die Truhe kostet 50 Münzen!')}}
+if(player.x>spawnAt){spawnAt+=520;zone=Math.floor(spawnAt/1800)+1;addEnemy(spawnAt+120);if(Math.random()<.65)addChest(spawnAt+260);if(zone%3===0)say('Neues Gebiet: '+(zone%2?'Dunkelwald':'Verwunschene Ruinen'))}
+cam=Math.max(0,player.x-W*.36);document.getElementById('stats').textContent='❤️ '+player.hp+'　🪙 '+coins+'　⚔ '+weapon;document.getElementById('progress').textContent='Level '+level+' · Gebiet '+zone+' · XP '+xp;
+}
+function die(){dead=true;save();document.querySelector('#overlay .card').innerHTML='<h1>💀 Du bist gefallen</h1><p>Dein Level, deine Münzen und deine Waffe bleiben erhalten.</p><button id="start">Weiter versuchen</button>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('start').onclick=respawn}
+function respawn(){player.x=cam+80;player.y=terrain(player.x)-player.h;player.hp=3;player.vy=0;player.inv=100;dead=false;document.getElementById('overlay').classList.add('hidden');started=true}
+function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#79b3cf');sky.addColorStop(1,'#d7c58c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#557d69';for(let i=0;i<8;i++){let x=((i*180-cam*.25)% (W+180)+W+180)%(W+180)-80;ctx.fillRect(x,ground()-90,34,90);ctx.fillRect(x-18,ground()-75,70,20)}
+ctx.fillStyle='#4b7544';ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W;sx+=8)ctx.lineTo(sx,terrain(sx+cam));ctx.lineTo(W,H);ctx.fill();ctx.fillStyle='#8c623b';ctx.fillRect(0,ground()+15,W,H-ground()-15);
+for(let x=0;x<W;x+=38){ctx.fillStyle='#6d9a51';ctx.fillRect(x,terrain(x+cam)-2,18,4)}
+for(const ch of chests){let x=ch.x-cam;if(x<-40||x>W+40)continue;ctx.fillStyle=ch.open?'#72512e':'#9b5b28';ctx.fillRect(x-13,ch.y,26,21);ctx.fillStyle='#e6bd52';ctx.fillRect(x-3,ch.y+6,7,9);ctx.fillStyle='#50351d';ctx.fillRect(x-13,ch.y,26,4)}
+for(const e of enemies){let x=e.x-cam;ctx.fillStyle='#683b45';ctx.fillRect(x,e.y,26,32);ctx.fillStyle='#f4d6aa';ctx.fillRect(x+5,e.y+7,5,5);ctx.fillRect(x+17,e.y+7,5,5);ctx.fillStyle='#29202a';ctx.fillRect(x+5,e.y+24,6,8);ctx.fillRect(x+17,e.y+24,6,8)}
+for(const d of drops){ctx.fillStyle='#ffd84e';ctx.fillRect(d.x-cam,d.y,9,9)}
+let px=player.x-cam;ctx.fillStyle=player.inv>0&&Math.floor(Date.now()/90)%2?'#ffffff':'#315c9b';ctx.fillRect(px,player.y,player.w,player.h);ctx.fillStyle='#edc69b';ctx.fillRect(px+5,player.y+3,18,15);ctx.fillStyle='#402b24';ctx.fillRect(px+3,player.y,22,6);ctx.fillStyle='#30251f';ctx.fillRect(px+4,player.y+player.h-5,8,5);ctx.fillRect(px+17,player.y+player.h-5,8,5);
+if(player.hit>0){ctx.strokeStyle='#eee';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px+14,player.y+20);ctx.lineTo(px+player.face*48,player.y+8);ctx.stroke()}
+requestAnimationFrame(draw)}
+function loop(){update();requestAnimationFrame(loop)}
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('overlay').classList.add('hidden');say('Los geht’s! Truhen mit ⚔ öffnen, wenn du nah genug bist.');};draw();loop();
+})();
+</script></body></html>
