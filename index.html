@@ -63,7 +63,7 @@ for(const e of enemies){e.x+=Math.sign(player.x-e.x)*e.speed;e.y=terrain(e.x)-e.
 enemies=enemies.filter(e=>e.hp>0&&e.x>cam-150);if(castleBoss&&castleBoss.hp<=0){coins+=100;castleBoss=null;save();say('🏆 Burgherr besiegt! +100 Münzen und eine Burg-Waffe!');const castleNames=['Runenklinge','Drachenzahn','Schattenklinge','Königswächter'];weapon=castleNames[Math.floor(Math.random()*castleNames.length)];rarity=level>=15?'Legendär':'Episch';weaponLevel=1;save()}
 for(const d of coinsOnGround){if(Math.abs(d.x-player.x)<30){coins+=5;d.x=-999;save()}}coinsOnGround=coinsOnGround.filter(d=>d.x>-900);
 if(player.x<levelStart+LEVEL_LENGTH-250&&player.x+W>spawnedTo){spawnedTo+=480;if(Math.random()<.75)addEnemy(spawnedTo)}
-if(player.x>=levelStart+LEVEL_LENGTH&&(!castleMode||!castleBoss||castleBoss.hp<=0))finishLevel();else if(player.x>=levelStart+LEVEL_LENGTH-25){player.x=levelStart+LEVEL_LENGTH-26;if(castleMode&&castleBoss&&castleBoss.hp>0)say('Der Burgherr muss zuerst besiegt werden!')}
+if(player.x>=levelStart+LEVEL_LENGTH-26&&(!castleMode||!castleBoss||castleBoss.hp<=0)){finishLevel();return}else if(player.x>=levelStart+LEVEL_LENGTH-25){player.x=levelStart+LEVEL_LENGTH-26;if(castleMode&&castleBoss&&castleBoss.hp>0)say('Der Burgherr muss zuerst besiegt werden!')}
 const targetCam=Math.max(0,player.x-W*.62);cam+=(targetCam-cam)*.12;
 document.getElementById('stats').textContent='❤️ '+player.hp+'/'+MAX_HP+'　🪙 '+coins+'　⚔ '+weapon+' Lv.'+weaponLevel;document.getElementById('progress').textContent='Level '+level+(castleMode?' · 🏰 BURG':'')+' · '+Math.min(100,Math.floor((player.x-levelStart)/LEVEL_LENGTH*100))+'%';
 }
