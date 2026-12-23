@@ -15,7 +15,7 @@
 <div id="overlay"><div class="card" id="card"><h1>⚔ Medieval Quest</h1><p>Endless Adventure</p><p>Erreiche das Ende jedes Gebiets, besiege Gegner und sammle Münzen. Nach jedem Level kannst du Kisten mit Ausrüstung kaufen.</p><button class="mainbtn" id="start">Abenteuer starten</button></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-(()=>{const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const W=960,H=540;let D=Math.min(devicePixelRatio||1,2);
+(()=>{const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const W=960,H=540;const nightCanvas=document.createElement('canvas');nightCanvas.width=W;nightCanvas.height=H;const nightCtx=nightCanvas.getContext('2d');let D=Math.min(devicePixelRatio||1,2);
 function resize(){D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));resize();
 const saved=JSON.parse(localStorage.getItem('mq-save')||'{}');let level=saved.level||1,coins=saved.coins||0,weapon=saved.weapon||'Rostiges Schwert',rarity=saved.rarity||'Gewöhnlich',xp=saved.xp||0,weaponLevel=Math.min(10,Math.max(1,saved.weaponLevel||1));let gear=saved.gear||{Schuhe:0,Hose:0,'Brustpanzer':0,Helm:0};let potions=saved.potions||0,arrows=Math.max(0,Math.min(30,saved.arrows??0)),hasBow=!!saved.hasBow||saved.weapon==='Waldläuferbogen',equippedWeapon=saved.equippedWeapon||(saved.weapon==='Waldläuferbogen'?'bow':'sword');if(saved.weapon==='Waldläuferbogen')weapon='Rostiges Schwert';
 const rarityOrder=['Gewöhnlich','Selten','Episch','Legendär'];
@@ -223,13 +223,21 @@ for(const d of coinsOnGround){ctx.fillStyle='#ffd84e';ctx.fillRect(d.x-cam,d.y,9
 drawKnight();if(endlessMode)drawRemotePlayers();
 if(!baseMode&&!castleInterior&&smoothDay<.999){
   const night=1-smoothDay;
-  ctx.save();ctx.globalAlpha=night*.97;ctx.fillStyle='#020611';ctx.fillRect(0,0,W,H);
   const torchX=player.x-cam+(player.face<0?5:23),torchY=player.y+23;
-  // Breiter, heller Lichtbereich: im inneren Bereich ist die Umgebung nahezu taghell.
-  const radius=Math.min(270,Math.max(220,W*.29));
-  const light=ctx.createRadialGradient(torchX,torchY,12,torchX,torchY,radius);
-  light.addColorStop(0,'rgba(0,0,0,1)');light.addColorStop(.62,'rgba(0,0,0,1)');light.addColorStop(.82,'rgba(0,0,0,.78)');light.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.globalCompositeOperation='destination-out';ctx.fillStyle=light;ctx.fillRect(0,0,W,H);ctx.restore();
+  // Dunkelheit wird auf einer separaten Ebene gezeichnet. Das Licht entfernt
+  // nur diese Ebene – die darunterliegende Spielwelt bleibt vollständig sichtbar.
+  nightCtx.setTransform(1,0,0,1,0,0);nightCtx.clearRect(0,0,W,H);
+  nightCtx.globalCompositeOperation='source-over';nightCtx.globalAlpha=night*.97;
+  nightCtx.fillStyle='#020611';nightCtx.fillRect(0,0,W,H);
+  const radius=Math.min(285,Math.max(245,W*.31));
+  const light=nightCtx.createRadialGradient(torchX,torchY,0,torchX,torchY,radius);
+  light.addColorStop(0,'rgba(0,0,0,1)');
+  light.addColorStop(.58,'rgba(0,0,0,1)');
+  light.addColorStop(.78,'rgba(0,0,0,.88)');
+  light.addColorStop(1,'rgba(0,0,0,0)');
+  nightCtx.globalAlpha=1;nightCtx.globalCompositeOperation='destination-out';
+  nightCtx.fillStyle=light;nightCtx.fillRect(0,0,W,H);
+  nightCtx.globalCompositeOperation='source-over';ctx.drawImage(nightCanvas,0,0);
   // Fackel in der freien Hand, unabhängig von Schwert oder Bogen.
   ctx.save();ctx.translate(torchX,torchY);ctx.fillStyle='#70472c';ctx.fillRect(-2,0,4,15);ctx.fillStyle='#e58b32';ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(-10,-5,-5,0);ctx.quadraticCurveTo(0,5,5,0);ctx.quadraticCurveTo(10,-6,0,-15);ctx.fill();ctx.fillStyle='#ffe78a';ctx.beginPath();ctx.moveTo(0,-11);ctx.quadraticCurveTo(-4,-4,0,-2);ctx.quadraticCurveTo(5,-6,0,-11);ctx.fill();ctx.restore();
 }
