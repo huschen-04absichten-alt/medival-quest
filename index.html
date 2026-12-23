@@ -208,11 +208,10 @@ else if(cycleTime<dayMs){const t=(cycleTime-(dayMs-transitionMs))/transitionMs;s
 else if(cycleTime<cycleMs-transitionMs)smoothDay=0;
 else{const t=(cycleTime-(cycleMs-transitionMs))/transitionMs;smoothDay=t*t*(3-2*t)}
 const dayProgress=Math.min(1,cycleTime/dayMs),sunX=W*(dayProgress*1.2-.1),sunY=H*.72-Math.sin(Math.PI*dayProgress)*H*.56;
-const sky=ctx.createLinearGradient(0,0,0,H);
-sky.addColorStop(0,'rgb('+Math.round(12+91*smoothDay)+','+Math.round(20+139*smoothDay)+','+Math.round(40+170*smoothDay)+')');
-sky.addColorStop(.48,'rgb('+Math.round(42+137*smoothDay)+','+Math.round(42+112*smoothDay)+','+Math.round(66+95*smoothDay)+')');
-sky.addColorStop(1,'rgb('+Math.round(75+154*smoothDay)+','+Math.round(48+137*smoothDay)+','+Math.round(58+90*smoothDay)+')');
-ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+const skyTop='rgb('+Math.round(12+91*smoothDay)+','+Math.round(20+139*smoothDay)+','+Math.round(40+170*smoothDay)+')',skyMid='rgb('+Math.round(42+137*smoothDay)+','+Math.round(42+112*smoothDay)+','+Math.round(66+95*smoothDay)+')',skyLow='rgb('+Math.round(75+154*smoothDay)+','+Math.round(48+137*smoothDay)+','+Math.round(58+90*smoothDay)+')';
+// Himmel in klaren Pixel-Farbflächen statt weichem Verlauf.
+ctx.fillStyle=skyTop;ctx.fillRect(0,0,W,150);ctx.fillStyle=skyMid;ctx.fillRect(0,150,W,145);ctx.fillStyle=skyLow;ctx.fillRect(0,295,W,H-295);
+for(let ci=0;ci<5;ci++){const cx=((ci*231+80-cam*.08)%(W+150)+W+150)%(W+150)-60,cy=92+(ci%3)*48;ctx.fillStyle='rgba(225,220,199,'+(0.10+smoothDay*.18)+')';ctx.fillRect(cx,cy,64,12);ctx.fillRect(cx+14,cy-10,34,12);ctx.fillRect(cx+27,cy+12,24,7);}
 if(cycleTime<dayMs){ctx.globalAlpha=Math.min(1,smoothDay+.1);ctx.fillStyle='#f8d78e';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(48,W*.09),0,Math.PI*2);ctx.fill();ctx.globalAlpha=.22*smoothDay;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(67,W*.12),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
 else{const moonProgress=(cycleTime-dayMs)/nightMs,mx=W*(.1+moonProgress*.8);ctx.fillStyle='#e2e8ed';ctx.beginPath();ctx.arc(mx,H*.25,Math.min(25,W*.045),0,Math.PI*2);ctx.fill();ctx.fillStyle='#172238';ctx.beginPath();ctx.arc(mx+10,H*.25-7,Math.min(23,W*.042),0,Math.PI*2);ctx.fill()}
 for(let layer=0;layer<3;layer++){const base=groundBase()-70+layer*31;ctx.fillStyle=['#687b78','#405b56','#293f3c'][layer];ctx.beginPath();ctx.moveTo(0,H);for(let px=0;px<=W+12;px+=12){const world=px+cam*[.10,.17,.25][layer];const yy=base+Math.sin(world*.002+layer)*23+Math.sin(world*.006)*11;ctx.lineTo(px,yy)}ctx.lineTo(W,H);ctx.closePath();ctx.fill()}
