@@ -196,15 +196,24 @@ if(/runenklinge|excalibur|königswächter/.test(name)){ctx.fillStyle=glow;ctx.fi
 ctx.fillStyle=glow;ctx.fillRect(-7,1,15,3);ctx.restore();ctx.restore();
 if(player.hit>0){ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle=glow;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+14,y+20,34,-1.25,.65);ctx.stroke();ctx.restore()}
 }function drawCastleInterior(){const floor=groundBase()+4;ctx.fillStyle='#252b35';ctx.fillRect(0,0,W,H);ctx.fillStyle='#39404a';for(let y=0;y<floor;y+=48){ctx.fillRect(0,y,W,3);for(let x=0;x<W;x+=64){ctx.fillRect(x+((y/48)%2)*32,y,3,48)}}ctx.fillStyle='#202832';ctx.fillRect(0,0,W,24);ctx.fillStyle='#786044';ctx.fillRect(0,floor,W,H-floor);ctx.fillStyle='#b08a55';ctx.fillRect(0,floor,W,8);for(let x=0;x<W;x+=64){ctx.fillStyle='#5c4938';ctx.fillRect(x,floor+18,60,5);ctx.fillStyle='#92724c';ctx.fillRect(x+8,floor+30,4,4)}ctx.fillStyle='#ffb34e';for(const tx of [55,W-55]){ctx.fillRect(tx-3,130,6,36);ctx.fillStyle='#e87532';ctx.beginPath();ctx.arc(tx,126,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffcf73';ctx.beginPath();ctx.arc(tx,126,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffb34e'}ctx.fillStyle='#d5b56d';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('DIE GROSSE BURG · SPRINGE NACH OBEN!',W/2,54);ctx.textAlign='left';for(const p of castlePlatforms){const px=Math.round(p.x-cam);ctx.fillStyle='#171d28';ctx.fillRect(px,p.y,p.w,p.h);ctx.fillStyle='#8c765b';ctx.fillRect(px,p.y,p.w,5);ctx.fillStyle='#59616d';for(let bx=px+8;bx<px+p.w-5;bx+=28)ctx.fillRect(bx,p.y+6,20,4);ctx.fillStyle='#b18b55';ctx.fillRect(px,p.y+p.h-3,p.w,3)}for(const e of enemies){const x=Math.round(e.x-cam);if(e.boss){ctx.fillStyle='#211c2b';ctx.fillRect(x,e.y,e.w,e.h);ctx.fillStyle='#702f45';ctx.fillRect(x+6,e.y+12,e.w-12,e.h-16);ctx.fillStyle='#c6b8a5';ctx.fillRect(x+7,e.y+3,14,15);ctx.fillRect(x+e.w-21,e.y+3,14,15);ctx.fillStyle='#ffdc70';ctx.fillRect(x+10,e.y+23,7,6);ctx.fillRect(x+e.w-17,e.y+23,7,6);ctx.fillStyle='#b99862';ctx.fillRect(x+8,e.y+e.h-9,e.w-16,9)}const bw=84,bx=x+(e.w-bw)/2,by=e.y-14;ctx.fillStyle='#211820';ctx.fillRect(bx-1,by-1,bw+2,7);ctx.fillStyle='#752b35';ctx.fillRect(bx,by,bw,5);ctx.fillStyle='#e4b34d';ctx.fillRect(bx,by,bw*Math.max(0,e.hp/e.maxHp),5)}}
-function draw(){ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#273b50');sky.addColorStop(.48,'#9b6662');sky.addColorStop(1,'#e0a36f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
-// Dynamischer Tag-Nacht-Zyklus: eine Runde dauert etwa zwei Minuten.
-const dayPhase=(Date.now()/120000)%1, sunHeight=Math.sin(dayPhase*Math.PI*2-Math.PI/2);
-const daylight=Math.max(0,Math.min(1,(sunHeight+.12)/.72));
-const smoothDay=daylight*daylight*(3-2*daylight);
-const sunX=W*(dayPhase*1.2-.1),sunY=H*.72-Math.max(0,sunHeight)*H*.56;
-if(sunHeight>-.08){ctx.fillStyle='#f0b879';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(48,W*.09),0,Math.PI*2);ctx.fill();ctx.globalAlpha=.22;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(67,W*.12),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
-else{const moonX=W*(dayPhase*1.2-.1+.5),mx=((moonX%W)+W)%W;ctx.fillStyle='#e2e8ed';ctx.beginPath();ctx.arc(mx,H*.25,Math.min(25,W*.045),0,Math.PI*2);ctx.fill();ctx.fillStyle='#273b50';ctx.beginPath();ctx.arc(mx+10,H*.25-7,Math.min(23,W*.042),0,Math.PI*2);ctx.fill()}
+function draw(){ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
+// Einzelspieler: 90 Sekunden Tag + 30 Sekunden Nacht. Mehrspieler: 3 Minuten Tag + 3 Minuten Nacht.
+// Date.now() hält den Rhythmus auf allen Mehrspieler-Geräten synchron.
+const multiplayer=networkRole!=='solo',dayMs=multiplayer?180000:90000,nightMs=multiplayer?180000:30000,cycleMs=dayMs+nightMs,cycleTime=Date.now()%cycleMs;
+const transitionMs=multiplayer?14000:5000;
+let smoothDay;
+if(cycleTime<dayMs-transitionMs)smoothDay=1;
+else if(cycleTime<dayMs){const t=(cycleTime-(dayMs-transitionMs))/transitionMs;smoothDay=1-t*t*(3-2*t)}
+else if(cycleTime<cycleMs-transitionMs)smoothDay=0;
+else{const t=(cycleTime-(cycleMs-transitionMs))/transitionMs;smoothDay=t*t*(3-2*t)}
+const dayProgress=Math.min(1,cycleTime/dayMs),sunX=W*(dayProgress*1.2-.1),sunY=H*.72-Math.sin(Math.PI*dayProgress)*H*.56;
+const sky=ctx.createLinearGradient(0,0,0,H);
+sky.addColorStop(0,'rgb('+Math.round(12+91*smoothDay)+','+Math.round(20+139*smoothDay)+','+Math.round(40+170*smoothDay)+')');
+sky.addColorStop(.48,'rgb('+Math.round(42+137*smoothDay)+','+Math.round(42+112*smoothDay)+','+Math.round(66+95*smoothDay)+')');
+sky.addColorStop(1,'rgb('+Math.round(75+154*smoothDay)+','+Math.round(48+137*smoothDay)+','+Math.round(58+90*smoothDay)+')');
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+if(cycleTime<dayMs){ctx.globalAlpha=Math.min(1,smoothDay+.1);ctx.fillStyle='#f8d78e';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(48,W*.09),0,Math.PI*2);ctx.fill();ctx.globalAlpha=.22*smoothDay;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(67,W*.12),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+else{const moonProgress=(cycleTime-dayMs)/nightMs,mx=W*(.1+moonProgress*.8);ctx.fillStyle='#e2e8ed';ctx.beginPath();ctx.arc(mx,H*.25,Math.min(25,W*.045),0,Math.PI*2);ctx.fill();ctx.fillStyle='#172238';ctx.beginPath();ctx.arc(mx+10,H*.25-7,Math.min(23,W*.042),0,Math.PI*2);ctx.fill()}
 for(let layer=0;layer<3;layer++){const base=groundBase()-70+layer*31;ctx.fillStyle=['#687b78','#405b56','#293f3c'][layer];ctx.beginPath();ctx.moveTo(0,H);for(let px=0;px<=W+12;px+=12){const world=px+cam*[.10,.17,.25][layer];const yy=base+Math.sin(world*.002+layer)*23+Math.sin(world*.006)*11;ctx.lineTo(px,yy)}ctx.lineTo(W,H);ctx.closePath();ctx.fill()}
 const treeSpacing=155,treeOffset=(cam*.34)%treeSpacing;for(let i=-1;i<Math.ceil(W/treeSpacing)+2;i++){const x=i*treeSpacing-treeOffset;const treeIndex=i+Math.floor(cam*.34/treeSpacing);const y=groundBase()-65+((treeIndex%4+4)%4)*13;const h=72+((treeIndex%3+3)%3)*20;ctx.fillStyle=treeIndex%2?'#253c39':'#1d3331';ctx.fillRect(Math.round(x-5),y-h*.28,10,h*.85);for(let b=0;b<3;b++){const yy=y-h+b*h*.27;ctx.beginPath();ctx.moveTo(Math.round(x),yy-h*.34);ctx.lineTo(Math.round(x-h*.30),yy+h*.12);ctx.lineTo(Math.round(x+h*.30),yy+h*.12);ctx.closePath();ctx.fill()}}
 
@@ -214,10 +223,12 @@ for(const d of coinsOnGround){ctx.fillStyle='#ffd84e';ctx.fillRect(d.x-cam,d.y,9
 drawKnight();if(endlessMode)drawRemotePlayers();
 if(!baseMode&&!castleInterior&&smoothDay<.999){
   const night=1-smoothDay;
-  ctx.save();ctx.globalAlpha=night*.96;ctx.fillStyle='#020611';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.globalAlpha=night*.97;ctx.fillStyle='#020611';ctx.fillRect(0,0,W,H);
   const torchX=player.x-cam+(player.face<0?5:23),torchY=player.y+23;
-  const light=ctx.createRadialGradient(torchX,torchY,8,torchX,torchY,Math.min(158,W*.34));
-  light.addColorStop(0,'rgba(0,0,0,1)');light.addColorStop(.52,'rgba(0,0,0,.92)');light.addColorStop(1,'rgba(0,0,0,0)');
+  // Breiter, heller Lichtbereich: im inneren Bereich ist die Umgebung nahezu taghell.
+  const radius=Math.min(270,Math.max(220,W*.29));
+  const light=ctx.createRadialGradient(torchX,torchY,12,torchX,torchY,radius);
+  light.addColorStop(0,'rgba(0,0,0,1)');light.addColorStop(.62,'rgba(0,0,0,1)');light.addColorStop(.82,'rgba(0,0,0,.78)');light.addColorStop(1,'rgba(0,0,0,0)');
   ctx.globalCompositeOperation='destination-out';ctx.fillStyle=light;ctx.fillRect(0,0,W,H);ctx.restore();
   // Fackel in der freien Hand, unabhängig von Schwert oder Bogen.
   ctx.save();ctx.translate(torchX,torchY);ctx.fillStyle='#70472c';ctx.fillRect(-2,0,4,15);ctx.fillStyle='#e58b32';ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(-10,-5,-5,0);ctx.quadraticCurveTo(0,5,5,0);ctx.quadraticCurveTo(10,-6,0,-15);ctx.fill();ctx.fillStyle='#ffe78a';ctx.beginPath();ctx.moveTo(0,-11);ctx.quadraticCurveTo(-4,-4,0,-2);ctx.quadraticCurveTo(5,-6,0,-11);ctx.fill();ctx.restore();
