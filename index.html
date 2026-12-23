@@ -135,6 +135,7 @@ function openBaseShop(type){
 }
 function selectWeapon(which){if(which==='bow'&&!hasBow){say('Kaufe zuerst den Bogen im Waffenstand.');return}equippedWeapon=which;save();updateWeaponBar()}function updateWeaponBar(){const bar=document.getElementById('weaponBar');if(!bar)return;bar.style.display=started&&!baseMode&&!paused&&!dead?'flex':'none';document.getElementById('swordSelect').classList.toggle('active',equippedWeapon==='sword');const bb=document.getElementById('bowSelect');bb.style.display=hasBow?'':'none';bb.classList.toggle('active',equippedWeapon==='bow'&&hasBow);bb.textContent='➶ Bogen · '+arrows;bb.disabled=!hasBow;if(!hasBow)equippedWeapon='sword'}function openTravelMerchant(){
  if(merchantX===null||Math.abs(player.x-merchantX)>145)return;
+ const merchantButton=document.getElementById('merchantBtn');if(merchantButton)merchantButton.style.display='none';
  paused=true;clearKeys();const card=document.getElementById('card');
  const armorNames=['Schuhe','Hose','Brustpanzer','Helm'],armorIcons=['🥾','🩳','⬟','⛑️'];
  const armorHtml=armorNames.map((n,i)=>{const lv=gear[n]||0,cost=(lv+1)*55;return '<div class="gearitem"><div class="gearicon">'+armorIcons[i]+'</div><div class="gearinfo"><b>'+n+' · Lv. '+lv+'/5</b><small>Rüstung verbessern</small></div><button class="shopbtn" data-travel-gear="'+n+'" '+(lv>=5?'disabled':'')+'>'+(lv>=5?'MAX':cost+' ◉')+'</button></div>'}).join('');
