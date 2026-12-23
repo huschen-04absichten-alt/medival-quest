@@ -42,7 +42,9 @@ function beginLevel(){castleInterior=false;document.getElementById('enterCastleB
 function finishLevel(){if(levelDone)return;levelDone=true;paused=true;save();renderBase('completed')}
 function renderBase(reason='welcome'){
  paused=true;started=false;clearKeys();
- const card=document.getElementById('card'),wd=weaponData();
+ const card=document.getElementById('card');
+ if(reason==='dead'){card.innerHTML='<div class="basehead"><div class="basemark">💀</div><div><h1>DU BIST GESTORBEN</h1><p>Dein Ritter ist gefallen. Was möchtest du tun?</p></div></div><div class="baselevel">LEVEL '+level+' · 🪙 '+coins+' MÜNZEN</div><button class="mainbtn startlevel" id="returnBase">⌂ ZUR BASIS ZURÜCK</button><button class="resetbtn" id="leaveGame">↩ SPIEL VERLASSEN</button>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('returnBase').onclick=()=>renderBase('deadBase');document.getElementById('leaveGame').onclick=()=>{card.innerHTML='<div class="basehead"><div class="basemark">⚔</div><div><h1>Medieval Quest</h1><p>Du hast das Spiel verlassen. Du kannst diesen Tab jetzt schließen.</p></div></div><button class="mainbtn" id="backToTitle">ZURÜCK ZUM TITELBILDSCHIRM</button>';document.getElementById('backToTitle').onclick=()=>{card.innerHTML='<h1>⚔ Medieval Quest</h1><p>Endless Adventure</p><p>Bereit für ein neues Abenteuer?</p><button class="mainbtn" id="restartTitle">Abenteuer starten</button>';document.getElementById('restartTitle').onclick=()=>renderBase('welcome')}};return;}
+ const wd=weaponData();
  const gearNames=['Schuhe','Hose','Brustpanzer','Helm'];
  const gearIcons={'Schuhe':'🥾','Hose':'🩳','Brustpanzer':'🛡️','Helm':'⛑️'};
  const gearText={'Schuhe':'Mehr Tempo & Sprungkraft','Hose':'Besserer Schutz','Brustpanzer':'Starker Schutz','Helm':'Zusätzlicher Schutz'};
