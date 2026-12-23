@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Medieval Quest – Endless Adventure",
+  "short_name": "Medieval Quest",
+  "description": "Ein pixeliges Ritter-Abenteuer für unterwegs.",
+  "lang": "de",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#111b20",
+  "theme_color": "#17202b",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
