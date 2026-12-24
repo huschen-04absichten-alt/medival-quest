@@ -360,5 +360,39 @@ function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='
 function joinRoom(){if(typeof Peer==='undefined'){say('Multiplayer-Bibliothek konnte nicht geladen werden.');return}const id=document.getElementById('roomInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id)){document.getElementById('netStatus').textContent='Bitte genau 6 Buchstaben oder Zahlen eingeben.';return}networkRole='guest';peer=new Peer();const status=document.getElementById('netStatus');status.textContent='Verbinde mit dem Gastgeber …';peer.on('open',()=>{hostConn=peer.connect(id,{reliable:false});hostConn.on('open',()=>{status.textContent='Verbunden! Das Abenteuer startet …';startEndless()});hostConn.on('data',d=>{if(d.type==='world'){mergeRemotePlayers(d.players||{});const self=d.players?.[peer?.id];if(self&&self.hp>0&&player.hp<=0){player.hp=self.hp;player.x=self.x;player.y=self.y;player.vx=0;player.vy=0;player.inv=100}if(Array.isArray(d.enemies))enemies=d.enemies;if(Number.isFinite(d.checkpoint))coopCheckpoint=d.checkpoint;if(Number.isFinite(d.merchantX))merchantX=d.merchantX;if(!!d.castleInterior&&!castleInterior)enterCastle(true);else if(!d.castleInterior&&castleInterior)exitCastle(true);if(typeof d.castleCleared==='boolean')castleCleared=d.castleCleared;if(d.respawn){player.x=coopCheckpoint;player.y=terrain(player.x)-player.h;player.hp=MAX_HP;player.vx=0;player.vy=0;player.inv=100;}}});hostConn.on('close',()=>{paused=true;status.textContent='Verbindung zum Gastgeber verloren.'})});peer.on('error',e=>{status.textContent='Verbindungsfehler: '+e.type})}
 function showStart(){renderBase('welcome')}function pauseGame(){if(!started||levelDone||dead)return;document.getElementById('overlay').classList.remove('title-screen');paused=true;clearKeys();const c=document.getElementById('card');c.innerHTML='<h1>Ⅱ Pause</h1><p>Dein Abenteuer ist angehalten.</p><button class="mainbtn" id="resume">Weiter spielen</button> <button class="mainbtn" id="leave">Spiel verlassen</button><button class="mainbtn" id="pauseDailyQuests">📜 Tägliche Quests</button><button class="mainbtn" id="pauseAudio" style="margin-top:12px">'+(musicOn?'♫ Musik ausschalten':'♫ Musik einschalten')+'</button>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('pauseDailyQuests').onclick=()=>showDailyQuests('pause');document.getElementById('pauseAudio').onclick=()=>{toggleMusic();document.getElementById('pauseAudio').textContent=musicOn?'♫ Musik ausschalten':'♫ Musik einschalten'};document.getElementById('resume').onclick=()=>{paused=false;document.getElementById('overlay').classList.add('hidden')};document.getElementById('leave').onclick=()=>{showMainMenu();refreshMusicScene()};const saveBtn=document.createElement('button');saveBtn.className='resetbtn';saveBtn.textContent='▣ Spielstände';saveBtn.onclick=()=>showSaveSlots('pause');c.appendChild(saveBtn)}document.getElementById('pauseBtn').onclick=pauseGame;document.getElementById('audioBtn').onclick=toggleMusic;document.getElementById('interactBtn').onclick=useBaseInteraction;document.getElementById('swordSelect').onclick=()=>selectWeapon('sword');document.getElementById('bowSelect').onclick=()=>selectWeapon('bow');document.getElementById('exitCastleBtn').onclick=exitCastle;addEventListener('keydown',e=>{if(started&&!baseMode&&!paused&&(e.key==='1'||e.key==='2')){selectWeapon(e.key==='1'?'sword':'bow');return}if(baseMode&&!baseShopOpen&&(e.key==='e'||e.key==='E')){e.preventDefault();useBaseInteraction();return}if(e.key==='Escape'&&baseShopOpen){baseShopOpen=false;paused=false;document.getElementById('overlay').classList.add('hidden');updateBaseInteraction();return}if(e.key==='Escape'&&started&&!paused)pauseGame()});function loop(){update();requestAnimationFrame(loop)}updateUltimateHud();draw();loop();showMainMenu();
 })();
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}</script>
+</script><script>
+if("serviceWorker" in navigator){
+  const showUpdate=()=>{
+    if(document.getElementById("mqUpdateNotice"))return;
+    const notice=document.createElement("div");
+    notice.id="mqUpdateNotice";
+    notice.textContent="Neue Spielversion verfügbar";
+    Object.assign(notice.style,{position:"fixed",zIndex:"99999",left:"50%",bottom:"18px",transform:"translateX(-50%)",background:"#172333",color:"#fff0d2",border:"2px solid #d5b56d",padding:"12px 14px",font:"12px monospace",textAlign:"center",maxWidth:"92%",boxShadow:"0 4px 18px #0009"});
+    const button=document.createElement("button");
+    button.textContent="Jetzt aktualisieren";
+    Object.assign(button.style,{display:"block",margin:"10px auto 0",padding:"9px 12px",background:"#b98a43",color:"#17120a",border:"1px solid #f0d18a",font:"bold 12px monospace"});
+    button.addEventListener("click",()=>location.reload());
+    notice.appendChild(button);
+    document.body.appendChild(notice);
+  };
+  window.addEventListener("load",async()=>{
+    const hadController=!!navigator.serviceWorker.controller;
+    try{
+      const registration=await navigator.serviceWorker.register("./sw.js?v=38");
+      const check=()=>registration.update().catch(()=>{});
+      check();
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
+      registration.addEventListener("updatefound",()=>{
+        const worker=registration.installing;
+        if(!worker)return;
+        worker.addEventListener("statechange",()=>{
+          if(worker.state==="installed"&&hadController)showUpdate();
+        });
+      });
+      if(registration.waiting&&hadController)showUpdate();
+      if(hadController)navigator.serviceWorker.addEventListener("controllerchange",showUpdate,{once:true});
+    }catch(e){}
+  });
+}
+</script>
 </body></html>
