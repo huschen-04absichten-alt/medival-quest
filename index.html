@@ -139,7 +139,7 @@ function renderBase(reason='welcome'){
  paused=true;started=false;baseMode=false;baseShopOpen=false;clearKeys();
  const card=document.getElementById('card');
  if(reason==='dead'){card.innerHTML='<div class="basehead"><div class="basemark">☠</div><div><h1>DU BIST GESTORBEN</h1><p>Dein Ritter ist gefallen. Was möchtest du tun?</p></div></div><div class="baselevel">LEVEL '+level+' · <span class="coin">◉</span> '+coins+' MÜNZEN</div><button class="mainbtn startlevel" id="returnBase">⌂ ZUR BASIS ZURÜCK</button><button class="resetbtn" id="leaveGame">↩ SPIEL VERLASSEN</button>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('returnBase').onclick=()=>renderBase('deadBase');document.getElementById('leaveGame').onclick=()=>{card.innerHTML='<div class="basehead"><div class="basemark">⚔</div><div><h1>Medieval Quest</h1><p>Du hast das Spiel verlassen. Du kannst diesen Tab jetzt schließen.</p></div></div><button class="mainbtn" id="backToTitle">ZURÜCK ZUM TITELBILDSCHIRM</button>';document.getElementById('backToTitle').onclick=()=>{card.innerHTML='<h1>⚔ Medieval Quest</h1><p>Endless Adventure</p><p>Bereit für ein neues Abenteuer?</p><button class="mainbtn" id="restartTitle">Abenteuer starten</button>';document.getElementById('restartTitle').onclick=()=>renderBase('welcome')}};return;}
- if(reason!=='dead'){enterMarketBase(reason);return;}
+ if(reason!=='dead'&&reason!=='welcome'){enterMarketBase(reason);return;}
  const wd=weaponData();
  const gearNames=['Schuhe','Hose','Brustpanzer','Helm'];
  const gearIcons={'Schuhe':'🥾','Hose':'🩳','Brustpanzer':'⬟','Helm':'⛑️'};
@@ -377,7 +377,7 @@ if("serviceWorker" in navigator){
   window.addEventListener("load",async()=>{
     const hadController=!!navigator.serviceWorker.controller;
     try{
-      const registration=await navigator.serviceWorker.register("./sw.js?v=39",{updateViaCache:"none"});
+      const registration=await navigator.serviceWorker.register("./sw.js?v=40",{updateViaCache:"none"});
       const check=()=>registration.update().catch(()=>{});
       check();
       document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
