@@ -1,5 +1,5 @@
-const CACHE="medieval-quest-v85";
-const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+const CACHE="medieval-quest-v86";
+const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg","./knight-run.b64"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
