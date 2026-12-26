@@ -305,23 +305,49 @@ const step=moving?Math.sin(phase)*3:0,bob=moving?Math.abs(Math.sin(phase))*1.5:M
 if(horseMounted){drawHorseSprite(player.x+14,player.y+player.h);if(horsePassengerId){ctx.fillStyle='#c6d0d8';ctx.fillRect(x-6,y-56,15,12);ctx.fillStyle='#315b9b';ctx.fillRect(x-8,y-44,18,14);ctx.fillStyle='#343b4b';ctx.fillRect(x-7,y-31,6,9);ctx.fillRect(x+4,y-31,6,9);}}
 ctx.save();if(player.inv>0&&Math.floor(Date.now()/90)%2)ctx.globalAlpha=.45;
 const flip=player.face<0;ctx.translate(flip?x+player.w:x,y+bob);ctx.scale(flip?-1:1,1);
-// Zuverlässiger, direkt gezeichneter Ritter: unabhängig vom Laden externer Sprite-Dateien.
-ctx.fillStyle='#8f2734';ctx.beginPath();ctx.moveTo(5,15);ctx.lineTo(-5,25+step*.4);ctx.lineTo(-2,39+step*.5);ctx.lineTo(9,34);ctx.lineTo(24,38-step*.4);ctx.lineTo(23,17);ctx.closePath();ctx.fill();
-ctx.fillStyle='#c13b43';ctx.fillRect(1,19,5,14);ctx.fillRect(6,29,14,4);
-ctx.fillStyle='#263448';ctx.fillRect(4,31+step,8,9);ctx.fillRect(17,31-step,8,9);
-ctx.fillStyle='#171d2a';ctx.fillRect(2,38+step,12,4);ctx.fillRect(15,38-step,12,4);
-ctx.fillStyle='#aab8c5';ctx.fillRect(3,30+step,9,5);ctx.fillRect(17,30-step,9,5);
-ctx.fillStyle='#315b9b';ctx.fillRect(3,17,22,17);
-ctx.fillStyle='#d5b56d';ctx.fillRect(3,27,22,4);ctx.fillRect(12,27,5,5);
-ctx.fillStyle='#c6d0d8';ctx.fillRect(1,17,7,9);ctx.fillRect(20,17,7,9);
-ctx.fillStyle='#667b91';ctx.fillRect(2,19,5,5);ctx.fillRect(21,19,5,5);
-ctx.fillStyle='#e1e8ed';ctx.fillRect(4,4,20,14);ctx.fillStyle='#8294a5';ctx.fillRect(5,2,18,6);
-ctx.fillStyle='#293849';ctx.fillRect(7,11,15,3);ctx.fillStyle='#eef2f5';ctx.fillRect(8,5,12,3);
-ctx.fillStyle='#d5b56d';ctx.fillRect(12,10,5,2);ctx.fillStyle='#c58d3b';ctx.fillRect(12,0,4,5);
-ctx.fillStyle='#b8323d';ctx.beginPath();ctx.moveTo(13,2);ctx.lineTo(8,-9);ctx.lineTo(15,-5);ctx.lineTo(18,-13);ctx.lineTo(19,2);ctx.closePath();ctx.fill();
-ctx.fillStyle='#f0c4bd';ctx.fillRect(10,-6,3,4);ctx.fillRect(17,-9,2,4);
-ctx.fillStyle='#aab8c5';ctx.fillRect(1,18,5,7);ctx.fillRect(21,18,5,7);
-ctx.fillStyle='#e1e8ed';ctx.fillRect(2,19,4,4);ctx.fillRect(21,19,4,4);
+// Detaillierter Pixelritter: silberblaue Plattenrüstung, roter Umhang und Feder.
+const airborne=!player.on,attacking=player.hit>0;
+const runFrame=moving?Math.floor(phase/2)%6:0;
+const legA=airborne?-4:attacking?-1:Math.round(Math.sin(phase)*4);
+const legB=airborne?3:attacking?2:Math.round(Math.sin(phase+Math.PI)*4);
+const capeWave=Math.round(Math.sin(phase*.72)*2);
+const px=(xx,yy,ww,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(xx,yy,ww,hh)};
+ctx.save();
+if(airborne){ctx.translate(0,-3);ctx.rotate(-.07)}
+// Roter Umhang mit bewegter, gezackter Silhouette
+ctx.fillStyle='#761d2b';ctx.beginPath();ctx.moveTo(5,12);ctx.lineTo(-7,18);ctx.lineTo(-12,31+capeWave);ctx.lineTo(-7,37+capeWave);ctx.lineTo(1,34);ctx.lineTo(8,39+capeWave);ctx.lineTo(13,31);ctx.lineTo(19,34);ctx.lineTo(23,18);ctx.closePath();ctx.fill();
+px(-5,19,5,12,'#a52d3b');px(-8,29+capeWave,7,5,'#c7434c');px(2,27+capeWave,5,8,'#b73543');px(10,21,5,9,'#8e2634');
+// Beine, Knieplatten und Stiefel – sechs wechselnde Laufphasen
+px(5,29+legA,8,10,'#263b58');px(17,29+legB,8,10,'#263b58');
+px(4,32+legA,9,5,'#9eafc1');px(17,32+legB,9,5,'#aebdca');
+px(2,38+legA,12,4,'#202b3b');px(16,38+legB,12,4,'#202b3b');
+px(3,37+legA,8,2,'#d7e0e7');px(17,37+legB,7,2,'#d7e0e7');
+// Brustpanzer und gegliederte Platten
+px(4,15,21,19,'#315b91');px(6,16,17,16,'#547fae');
+px(8,17,13,12,'#c7d4df');px(10,18,9,9,'#e7edf1');
+px(7,20,3,9,'#8ea3b8');px(19,20,3,9,'#8ea3b8');
+px(11,26,8,3,'#718ba5');px(12,28,5,3,'#d5b56d');
+px(2,17,7,10,'#aebdca');px(20,17,8,10,'#bfcbd5');
+px(3,18,5,6,'#e2e9ee');px(21,18,5,6,'#e7edf1');
+px(0,23,6,8,'#526d8c');px(23,23,6,8,'#526d8c');
+// Schulter- und Armschienen
+px(1,16,7,7,'#dce4eb');px(21,16,8,7,'#e5ebef');
+px(2,17,4,3,'#ffffff');px(22,17,5,3,'#ffffff');
+px(1,24,5,8,'#6f849b');px(23,24,5,8,'#7f94a9');
+px(2,25,4,5,'#c2cfda');px(23,25,4,5,'#d5dfe6');
+// Gürtel, goldene Schnalle und seitliche Rüstung
+px(4,29,22,4,'#b58a45');px(13,28,5,6,'#f0ca70');px(14,29,3,3,'#76552c');
+px(4,33,4,3,'#d6e0e8');px(23,33,4,3,'#d6e0e8');
+// Helm mit Visier und Lichtkante
+px(5,4,19,14,'#738ba3');px(7,2,15,14,'#cbd6df');
+px(8,3,12,3,'#f4f6f7');px(6,7,17,7,'#aab9c7');
+px(7,11,16,4,'#26384d');px(9,12,12,2,'#101d2e');
+px(10,8,2,3,'#e9eff3');px(20,8,2,3,'#e9eff3');
+px(12,15,7,2,'#d4a84e');px(13,16,4,2,'#76552c');
+// Markante rote Helmfeder mit bewegter Spitze
+ctx.fillStyle='#8c1f2e';ctx.beginPath();ctx.moveTo(13,4);ctx.lineTo(7,-3+capeWave);ctx.lineTo(13,-2);ctx.lineTo(17,-12+capeWave);ctx.lineTo(20,-8);ctx.lineTo(19,4);ctx.closePath();ctx.fill();
+px(9,-2+capeWave,5,3,'#c43c48');px(15,-9+capeWave,4,3,'#e05259');px(14,1,5,3,'#a82b3a');
+ctx.restore();
 const wd=weaponData(),name=activeWeaponName().toLowerCase(),legend=equippedWeapon==='sword'&&rarity==='Legendär',epic=equippedWeapon==='sword'&&rarity==='Episch';
 let blade='#dce6ee',edge='#ffffff',grip='#70472c',glow=legend?'#ffd34f':epic?'#c17aff':rarity==='Selten'?'#65c5ff':'#c6cbd0';
 if(/streitkolben/.test(name))blade='#9ba9b8';
@@ -447,5 +473,5 @@ function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='
 function joinRoom(){if(typeof Peer==='undefined'){say('Multiplayer-Bibliothek konnte nicht geladen werden.');return}const id=document.getElementById('roomInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id)){document.getElementById('netStatus').textContent='Bitte genau 6 Buchstaben oder Zahlen eingeben.';return}networkRole='guest';peer=new Peer();const status=document.getElementById('netStatus');status.textContent='Verbinde mit dem Gastgeber …';peer.on('open',()=>{hostConn=peer.connect(id,{reliable:false});hostConn.on('open',()=>{status.textContent='Verbunden! Das Abenteuer startet …';startEndless()});hostConn.on('data',d=>{if(d.type==='teamWipe'){showDeathScreen();setTimeout(()=>{document.getElementById('overlay').classList.add('hidden');deathScreenActive=false;paused=false;clearKeys()},2000)}if(d.type==='questTransition'){knightQuest=d.knightQuest||knightQuest;const cv=document.querySelector('canvas');if(cv){cv.style.transition='filter 1.2s ease';cv.style.filter='blur(12px)'}setTimeout(()=>{player.x=knightQuest.returnX;player.y=terrain(player.x)-player.h;player.vx=0;player.vy=0;player.inv=100;cam=Math.max(0,player.x-W*.62);const canvas=document.querySelector('canvas');if(canvas){canvas.style.filter='blur(0px)';setTimeout(()=>{canvas.style.transition='';},1300)}},1300)}if(d.type==='world'){mergeRemotePlayers(d.players||{});if(Array.isArray(d.coinsOnGround)){const incomingIds=new Set(d.coinsOnGround.map(c=>c.id));for(const id of pendingCoinCollections)if(!incomingIds.has(id))pendingCoinCollections.delete(id);coinsOnGround=d.coinsOnGround.filter(c=>!pendingCoinCollections.has(c.id));}const mountedOwner=Object.values(d.players||{}).find(p=>p?.horsePassengerId===peer?.id);if(mountedOwner){isHorsePassenger=true;player.x=mountedOwner.x+12;player.y=mountedOwner.y;player.vx=0}else if(isHorsePassenger){isHorsePassenger=false}const previousQuestPhase=knightQuest.phase;if(d.knightQuest){knightQuest=d.knightQuest;if(previousQuestPhase!=='arena'&&knightQuest.phase==='arena'){player.x=knightQuest.arenaX+105;player.y=terrain(player.x)-player.h;player.vx=0;player.vy=0;player.inv=100;cam=Math.max(0,player.x-W*.62)}else if(previousQuestPhase!=='done'&&knightQuest.phase==='done'){if(player.hp>0&&!knightQuest.rewarded){coins+=500;knightQuest.rewarded=true;save()}player.x=knightQuest.returnX;player.y=terrain(player.x)-player.h;player.vx=0;player.vy=0;player.inv=100;cam=Math.max(0,player.x-W*.62)}}const self=d.players?.[peer?.id];if(self&&self.hp>0&&player.hp<=0){player.hp=self.hp;player.x=self.x;player.y=self.y;player.vx=0;player.vy=0;player.inv=100}if(Array.isArray(d.enemies))enemies=d.enemies;if(Number.isFinite(d.checkpoint))coopCheckpoint=d.checkpoint;if(Number.isFinite(d.merchantX))merchantX=d.merchantX;if(!!d.castleInterior&&!castleInterior)enterCastle(true);else if(!d.castleInterior&&castleInterior)exitCastle(true);if(typeof d.castleCleared==='boolean')castleCleared=d.castleCleared;if(d.respawn){player.x=coopCheckpoint;player.y=terrain(player.x)-player.h;player.hp=MAX_HP;player.vx=0;player.vy=0;player.inv=100;reviveTarget=null;refreshCoopActions()}}});hostConn.on('close',()=>{paused=true;status.textContent='Verbindung zum Gastgeber verloren.'})});peer.on('error',e=>{status.textContent='Verbindungsfehler: '+e.type})}
 function showStart(){renderBase('welcome')}function pauseGame(){if(!started||levelDone||dead)return;document.getElementById('overlay').classList.remove('title-screen');paused=true;clearKeys();const c=document.getElementById('card');c.innerHTML='<h1>Ⅱ Pause</h1><p>Dein Abenteuer ist angehalten.</p><div class="title-actions pause-actions"><button class="title-action" id="resume">▶ Weiter spielen</button><button class="title-action" id="leave">↩ Spiel verlassen</button><button class="title-action secondary" id="pauseDailyQuests">📜 Tägliche Quests</button><button class="title-action secondary" id="pauseSettings">⚙ Einstellungen</button><button class="title-action secondary" id="pauseSaves">▣ Spielstände</button></div>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('pauseDailyQuests').onclick=()=>showDailyQuests('pause');document.getElementById('pauseSettings').onclick=()=>showSettings('pause');document.getElementById('resume').onclick=()=>{paused=false;document.getElementById('overlay').classList.add('hidden')};document.getElementById('leave').onclick=()=>showMainMenu();document.getElementById('pauseSaves').onclick=()=>showSaveSlots('pause')}document.getElementById('pauseBtn').onclick=pauseGame;document.getElementById('interactBtn').onclick=useBaseInteraction;document.getElementById('swordSelect').onclick=()=>selectWeapon('sword');document.getElementById('bowSelect').onclick=()=>selectWeapon('bow');document.getElementById('exitCastleBtn').onclick=exitCastle;addEventListener('keydown',e=>{if(started&&!baseMode&&!paused&&(e.key==='1'||e.key==='2')){selectWeapon(e.key==='1'?'sword':'bow');return}if(baseMode&&!baseShopOpen&&(e.key==='e'||e.key==='E')){e.preventDefault();useBaseInteraction();return}if(e.key==='Escape'&&baseShopOpen){baseShopOpen=false;paused=false;document.getElementById('overlay').classList.add('hidden');updateBaseInteraction();return}if(e.key==='Escape'&&started&&!paused)pauseGame()});localStorage.removeItem('mq-start-new-save');showMainMenu();const titleOverlay=document.getElementById('overlay');if(titleOverlay){titleOverlay.classList.add('title-screen');titleOverlay.classList.remove('hidden')}function loop(){try{update()}catch(e){console.error('Medieval Quest update error:',e)}requestAnimationFrame(loop)}try{updateUltimateHud();draw();loop()}catch(e){console.error('Medieval Quest start error:',e)}
 })();
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=91",{updateViaCache:"none"}).catch(()=>{}))}</script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=92",{updateViaCache:"none"}).catch(()=>{}))}</script>
 </body></html>
